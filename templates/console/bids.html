@@ -1,0 +1,7 @@
+{% extends "console/base.html" %}
+{% block title %}Bid ledger | Console{% endblock %}
+{% block content %}
+<div class="console-heading compact"><div><p class="eyebrow">Audit trail</p><h1>Bid ledger</h1><p class="console-subtitle">A staff-only record of every offer received.</p></div></div>
+<form class="console-filters" method="get"><label class="search-field"><span>Search bids</span><input type="search" name="q" value="{{ query }}" placeholder="Lot title or bidder username"></label><button class="button button-dark" type="submit">Search</button></form>
+<section class="console-panel table-panel"><div class="table-scroll"><table class="console-table"><thead><tr><th>Bidder</th><th>Lot</th><th>Convention</th><th>Amount</th><th>Received</th></tr></thead><tbody>{% for bid in bids %}<tr><td><strong>{{ bid.bidder.username }}</strong><small>{{ bid.bidder.email|default:"No email" }}</small></td><td><a class="table-primary" href="{% url 'auction:console_lot_edit' bid.lot.pk %}">Lot {{ bid.lot.lot_number|stringformat:"02d" }}: {{ bid.lot.title }}</a></td><td>{{ bid.lot.convention.name }}</td><td class="money">${{ bid.amount|floatformat:2 }}</td><td>{{ bid.created_at|date:"M j, Y, g:i A" }}</td></tr>{empty}<tr><td colspan="5" class="empty-cell">No bids match that search.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Console | Paw & Gavel{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body class="console-body">
+    <div class="console-shell">
+        <aside class="console-sidebar">
+            <a class="brand console-brand" href="{% url 'auction:console_dashboard' %}"><span class="brand-mark">P&G</span><span>Paw &amp; Gavel</span></a>
+            <p class="console-label">Operations</p>
+            <nav class="console-nav" aria-label="Console navigation">
+                <a href="{% url 'auction:console_dashboard' %}">Overview</a>
+                <a href="{% url 'auction:console_lots' %}">Lots</a>
+                <a href="{% url 'auction:console_conventions' %}">Conventions</a>
+                <a href="{% url 'auction:console_bids' %}">Bid ledger</a>
+            </nav>
+            <div class="console-sidebar-bottom"><a href="{% url 'auction:home' %}">View public site -&gt;</a><a href="/admin/logout/">Sign out</a></div>
+        </aside>
+        <main class="console-main">
+            <header class="console-topbar"><span class="console-kicker">Staff console</span><span>{{ request.user.get_username }} <i class="staff-dot"></i></span></header>
+            {% if messages %}<div class="flash-region" aria-live="polite">{% for message in messages %}<div class="flash {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

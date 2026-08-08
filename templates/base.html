@@ -1,0 +1,32 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Paw & Gavel{% endblock %}</title>
+    <meta name="description" content="A friendly, transparent auction desk for convention makers and collectors.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'auction:home' %}"><span class="brand-mark">P&G</span><span>Paw &amp; Gavel</span></a>
+        <nav aria-label="Primary navigation">
+            <a href="{% url 'auction:lot_list' %}">Browse lots</a>
+            {% if request.user.is_staff %}<a href="{% url 'auction:console_dashboard' %}">Staff console</a>{% else %}<a href="/admin/">Staff desk</a>{% endif %}
+        </nav>
+    </header>
+    <main>
+        {% if messages %}
+        <div class="flash-region" aria-live="polite">
+            {% for message in messages %}<div class="flash {{ message.tags }}">{{ message }}</div>{% endfor %}
+        </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer"><span>Paw &amp; Gavel</span><span>Built for joyful, transparent giving.</span></footer>
+</body>
+</html>

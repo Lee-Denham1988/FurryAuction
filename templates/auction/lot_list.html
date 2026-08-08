@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Browse lots | Paw & Gavel{% endblock %}
+{% block content %}
+<section class="page-intro wrap"><p class="eyebrow">The catalogue</p><h1>Find your next<br><em>favorite thing.</em></h1><p>Browse open and recently closed lots from {{ lots|length }} community offerings.</p></section>
+<section class="section wrap">
+    <form class="filter-bar" method="get"><label for="category">Filter by category</label><select id="category" name="category"><option value="">Everything</option>{% for category in categories %}<option value="{{ category }}" {% if category == selected_category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select><button class="button button-dark" type="submit">Filter</button></form>
+    <div class="lot-grid">{% for lot in lots %}<article class="lot-card"><div class="lot-art {% cycle 'art-coral' 'art-mint' 'art-yellow' 'art-blue' %}"><span>LOT {{ lot.lot_number|stringformat:"02d" }}</span>{% if lot.image_url %}<img src="{{ lot.image_url }}" alt="" loading="lazy">{% else %}<strong>{{ lot.title|first|upper }}</strong>{% endif %}</div><div class="lot-card-body"><p class="lot-category">{{ lot.category|default:"Community made" }}</p><h2><a href="{% url 'auction:lot_detail' lot.pk %}">{{ lot.title }}</a></h2><div class="lot-price"><span>{% if lot.is_accepting_bids %}Current bid{% else %}Final bid{% endif %}</span><strong>${{ lot.current_bid|floatformat:2 }}</strong></div><div class="lot-close">{% if lot.is_accepting_bids %}Closes {% else %}Closed {% endif %}{{ lot.closes_at|date:"M j, g:i A" }}</div></div></article>{empty}<div class="empty-state"><h2>No lots match that filter.</h2><p>Try another category or browse everything.</p></div>{% endfor %}</div>
+</section>
+{% endblock %}

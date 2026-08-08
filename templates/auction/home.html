@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{% if convention %}{{ convention.name }} | {% endif %}Paw & Gavel{% endblock %}
+{% block content %}
+<section class="hero wrap">
+    <div class="hero-copy">
+        <p class="eyebrow">Convention auction desk</p>
+        {% if convention %}<h1>{{ convention.name }}</h1>{% else %}<h1>Good art deserves<br><em>a good home.</em></h1>{% endif %}
+        <p class="hero-lede">Bid on generous, strange, beautiful things from the community. Every lot has a clear close time and every bid counts.</p>
+        <a class="button button-primary" href="{% url 'auction:lot_list' %}">Explore the lots <span aria-hidden="true">-&gt;</span></a>
+    </div>
+    <div class="hero-stamp" aria-label="Community auction">
+        <span class="stamp-top">COMMUNITY</span><strong>AUCTION<br>DESK</strong><span class="stamp-bottom">OPEN TO ALL</span>
+    </div>
+</section>
+<section class="section wrap">
+    <div class="section-heading"><div><p class="eyebrow">On the block now</p><h2>Fresh finds</h2></div><a class="text-link" href="{% url 'auction:lot_list' %}">See every lot -&gt;</a></div>
+    {% if lots %}
+    <div class="lot-grid">
+        {% for lot in lots %}
+        <article class="lot-card">
+            <div class="lot-art {% cycle 'art-coral' 'art-mint' 'art-yellow' 'art-blue' %}"><span>LOT {{ lot.lot_number|stringformat:"02d" }}</span>{% if lot.image_url %}<img src="{{ lot.image_url }}" alt="" loading="lazy">{% else %}<strong>{{ lot.title|first|upper }}</strong>{% endif %}</div>
+            <div class="lot-card-body"><p class="lot-category">{{ lot.category|default:"Community made" }}</p><h3><a href="{% url 'auction:lot_detail' lot.pk %}">{{ lot.title }}</a></h3><div class="lot-price"><span>Current bid</span><strong>${{ lot.current_bid|floatformat:2 }}</strong></div><div class="lot-close">Closes {{ lot.closes_at|date:"M j, g:i A" }}</div></div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}<div class="empty-state"><h2>The tables are being set.</h2><p>Staff have not published any lots yet. Check back soon.</p></div>{% endif %}
+</section>
+{% endblock %}
