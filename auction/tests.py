@@ -33,7 +33,7 @@ class AuctionTests(TestCase):
     def test_bid_view_requires_login(self):
         response = self.client.post(reverse("auction:place_bid", args=[self.lot.pk]), {"amount": "25.00"})
         self.assertEqual(response.status_code, 302)
-        self.assertIn("/admin/login/", response.url)
+        self.assertIn("/account/login/", response.url)
 
     def test_bid_view_rejects_below_minimum(self):
         self.client.login(username="snowpaws", password="test-password")
@@ -130,3 +130,26 @@ class AuctionTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Row 3", status_code=200)
         self.assertEqual(AuctionLot.objects.filter(convention=self.convention).count(), 1)
+
+    def test_bidder_can_sign_up_and_place_bid(self):
+        response = self.client.post(reverse("auction:signup"), {
+            "username": "brightfox",
+            "email": "bright@example.com",
+            "password1": "A-strong-test-password-123",
+            "password2": "A-strong-test-password-123",
+        })
+        self.assertRedirects(response, reverse("auction:lot_list"))
+        response = self.client.post(reverse("auction:place_bid", args=[self.lot.pk]), {"amount": "25.00"})
+        self.assertRedirects(response, reverse("auction:lot_detail", args=[self.lot.pk]))
+        self.assertEqual(Bid.objects.get().bidder.username, "brightfox")
+
+    def test_display_feed_is_public_and_does_not_expose_bidder_identity(self):
+        response = self.client.get(reverse("auction:display_feed", args=[self.convention.slug]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["lots"][0]["bid_count"], 0)
+        self.assertNotIn("bidder", response.json()["lots"][0])
+
+    def test_display_board_only_shows_open_published_convention_lots(self):
+        response = self.client.get(reverse("auction:display_board", args=[self.convention.slug]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.lot.title)

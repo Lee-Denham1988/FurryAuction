@@ -6,6 +6,11 @@ app_name = "auction"
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("account/signup/", views.bidder_signup, name="signup"),
+    path("account/login/", views.bidder_login, name="login"),
+    path("account/logout/", views.bidder_logout, name="logout"),
+    path("display/<slug:slug>/", views.display_board, name="display_board"),
+    path("display/<slug:slug>/feed/", views.display_feed, name="display_feed"),
     path("lots/", views.lot_list, name="lot_list"),
     path("lots/<int:pk>/", views.lot_detail, name="lot_detail"),
     path("lots/<int:pk>/bid/", views.place_bid, name="place_bid"),

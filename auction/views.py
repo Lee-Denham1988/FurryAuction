@@ -4,19 +4,27 @@ from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
+from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.forms import AuthenticationForm
 from django.db import transaction
 from django.db.models import Max
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils import timezone
 
 from django.core.exceptions import ValidationError
 
-from .forms import AuctionLotForm, BidForm, ConventionForm, LotImportForm
+from .forms import AuctionLotForm, BidderSignupForm, BidForm, ConventionForm, LotImportForm
 from .models import AuctionLot, Bid, Convention
 
 
 staff_required = user_passes_test(lambda user: user.is_active and user.is_staff, login_url="/admin/login/")
+
+
+def _safe_next(request, fallback):
+    candidate = request.POST.get("next") or request.GET.get("next") or ""
+    return candidate if url_has_allowed_host_and_scheme(candidate, {request.get_host()}, require_https=request.is_secure()) else fallback
 
 
 def home(request):
@@ -25,6 +33,29 @@ def home(request):
     if convention:
         lots = convention.lots.filter(status=AuctionLot.Status.OPEN).select_related("convention")[:6]
     return render(request, "auction/home.html", {"convention": convention, "lots": lots})
+
+
+def bidder_signup(request):
+    form = BidderSignupForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        user = form.save()
+        login(request, user)
+        messages.success(request, "Your bidder account is ready. You can place bids now.")
+        return redirect(_safe_next(request, "auction:lot_list"))
+    return render(request, "auction/signup.html", {"form": form})
+
+
+def bidder_login(request):
+    form = AuthenticationForm(request, data=request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        login(request, form.get_user())
+        return redirect(_safe_next(request, "auction:lot_list"))
+    return render(request, "auction/login.html", {"form": form})
+
+
+def bidder_logout(request):
+    logout(request)
+    return redirect("auction:home")
 
 
 def lot_list(request):
@@ -48,6 +79,29 @@ def lot_detail(request, pk):
     recent_bids = lot.bids.select_related("bidder").order_by("-created_at")[:10]
     bid_form = BidForm(lot=lot) if request.user.is_authenticated else None
     return render(request, "auction/lot_detail.html", {"lot": lot, "recent_bids": recent_bids, "bid_form": bid_form})
+
+
+def display_board(request, slug):
+    convention = get_object_or_404(Convention, slug=slug, is_published=True)
+    lots = convention.lots.filter(status=AuctionLot.Status.OPEN).order_by("closes_at", "lot_number")
+    return render(request, "auction/display.html", {"convention": convention, "lots": lots})
+
+
+def display_feed(request, slug):
+    convention = get_object_or_404(Convention, slug=slug, is_published=True)
+    lots = convention.lots.filter(status=AuctionLot.Status.OPEN).order_by("closes_at", "lot_number")
+    payload = [{
+        "id": lot.pk,
+        "lot_number": lot.lot_number,
+        "title": lot.title,
+        "image_url": lot.image_url,
+        "current_bid": f"{lot.current_bid:.2f}",
+        "bid_count": lot.bids.count(),
+        "minimum_next_bid": f"{lot.minimum_next_bid:.2f}",
+        "closes_at": lot.closes_at.isoformat(),
+    } for lot in lots]
+    from django.http import JsonResponse
+    return JsonResponse({"convention": convention.name, "lots": payload})
 
 
 @login_required

@@ -17,7 +17,9 @@ Visit `http://127.0.0.1:8000/` for the public catalogue and `/console/` for the 
 
 ## Staff console
 
-The console includes an overview dashboard, lot search and status filters, lot creation and editing, convention management, a private bid ledger, spreadsheet imports, and a close-lot action that atomically records the highest bid that meets the reserve. Bidder identities remain hidden on public pages and visible only to staff.
+The console includes an overview dashboard, lot search and status filters, lot creation and editing, convention management, a private bid ledger, spreadsheet imports, a close-lot action that atomically records the highest bid that meets the reserve, and a public live display board. Bidder identities remain hidden on public pages and visible only to staff.
+
+Bidder accounts can be created from the public lot detail page. The display board is available at `/display/<convention-slug>/` and is designed for a projector or large screen; it refreshes active lot amounts and bid counts every five seconds without exposing bidder identities.
 
 ### Importing lots
 
